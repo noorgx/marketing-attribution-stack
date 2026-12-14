@@ -79,5 +79,8 @@ def test_warehouse_skips_events_without_analytics_consent():
     sink = MemorySink()
     denied = body(consent={"analytics_storage": "denied"})
     assert warehouse_handler(sink, MemoryDlq())(denied).outcome is Outcome.SKIPPED
-    assert [r.outcome for r in warehouse_batch_handler(sink, MemoryDlq())([denied, body()])] == [Outcome.SKIPPED, Outcome.DONE]
+    assert [r.outcome for r in warehouse_batch_handler(sink, MemoryDlq())([denied, body()])] == [
+        Outcome.SKIPPED,
+        Outcome.DONE,
+    ]
     assert len(sink.rows) == 1
