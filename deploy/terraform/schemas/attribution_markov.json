@@ -1,0 +1,32 @@
+[
+  {
+    "name": "channel",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "removal_effect",
+    "mode": "NULLABLE",
+    "type": "FLOAT"
+  },
+  {
+    "name": "share",
+    "mode": "NULLABLE",
+    "type": "FLOAT"
+  },
+  {
+    "name": "conversion_probability",
+    "mode": "NULLABLE",
+    "type": "FLOAT"
+  },
+  {
+    "name": "journeys",
+    "mode": "NULLABLE",
+    "type": "INTEGER"
+  },
+  {
+    "name": "computed_at",
+    "mode": "NULLABLE",
+    "type": "TIMESTAMP"
+  }
+]

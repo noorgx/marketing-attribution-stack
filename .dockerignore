@@ -1,0 +1,15 @@
+.venv
+data
+.git
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+dbt/target
+dbt/logs
+docs
+tests
+bench
+deploy
+loadtest
+dashboards

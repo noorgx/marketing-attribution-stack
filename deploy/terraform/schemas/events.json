@@ -1,0 +1,284 @@
+[
+  {
+    "name": "event_date",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "event_timestamp",
+    "mode": "NULLABLE",
+    "type": "INTEGER"
+  },
+  {
+    "name": "event_name",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "event_params",
+    "mode": "REPEATED",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "key",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "value",
+        "mode": "NULLABLE",
+        "type": "RECORD",
+        "fields": [
+          {
+            "name": "string_value",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          },
+          {
+            "name": "int_value",
+            "mode": "NULLABLE",
+            "type": "INTEGER"
+          },
+          {
+            "name": "float_value",
+            "mode": "NULLABLE",
+            "type": "FLOAT"
+          },
+          {
+            "name": "double_value",
+            "mode": "NULLABLE",
+            "type": "FLOAT"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "user_id",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "user_pseudo_id",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "privacy_info",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "analytics_storage",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "ads_storage",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "uses_transient_token",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      }
+    ]
+  },
+  {
+    "name": "device",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "category",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "operating_system",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "web_info",
+        "mode": "NULLABLE",
+        "type": "RECORD",
+        "fields": [
+          {
+            "name": "browser",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          },
+          {
+            "name": "hostname",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "geo",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "country",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "region",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "city",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      }
+    ]
+  },
+  {
+    "name": "traffic_source",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "name",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "medium",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "source",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      }
+    ]
+  },
+  {
+    "name": "collected_traffic_source",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "manual_campaign_id",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "manual_campaign_name",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "manual_source",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "manual_medium",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "manual_term",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "manual_content",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "gclid",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "dclid",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      },
+      {
+        "name": "srsltid",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      }
+    ]
+  },
+  {
+    "name": "session_traffic_source_last_click",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "google_ads_campaign",
+        "mode": "NULLABLE",
+        "type": "RECORD",
+        "fields": [
+          {
+            "name": "customer_id",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          },
+          {
+            "name": "account_name",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          },
+          {
+            "name": "campaign_id",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          },
+          {
+            "name": "campaign_name",
+            "mode": "NULLABLE",
+            "type": "STRING"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ecommerce",
+    "mode": "NULLABLE",
+    "type": "RECORD",
+    "fields": [
+      {
+        "name": "purchase_revenue",
+        "mode": "NULLABLE",
+        "type": "FLOAT"
+      },
+      {
+        "name": "purchase_revenue_in_usd",
+        "mode": "NULLABLE",
+        "type": "FLOAT"
+      },
+      {
+        "name": "transaction_id",
+        "mode": "NULLABLE",
+        "type": "STRING"
+      }
+    ]
+  },
+  {
+    "name": "stream_id",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "platform",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  }
+]

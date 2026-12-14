@@ -1,0 +1,137 @@
+version: 2
+
+models:
+  - name: int_identity
+    columns:
+      - name: user_pseudo_id
+        data_tests: [unique, not_null]
+      - name: user_key
+        data_tests: [not_null]
+
+  - name: int_sessions
+    columns:
+      - name: session_key
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Paid Search, Paid Social, Paid Video, Paid Other, Display, Email, Affiliates, Organic Search, Organic Social, Organic Video, Referral, Direct, Unassigned]
+
+  - name: int_conversions
+    columns:
+      - name: conversion_id
+        data_tests: [unique, not_null]
+      - name: revenue_reporting
+        data_tests: [not_null]
+
+  - name: int_touchpoints
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [conversion_id, touch_index]
+    columns:
+      - name: days_before
+        data_tests:
+          - not_null
+          - in_range:
+              arguments:
+                min_value: 0
+                max_value: "{{ var('lookback_days') }}"
+
+  - name: int_journeys
+    columns:
+      - name: journey_id
+        data_tests: [unique, not_null]
+      - name: path
+        data_tests: [not_null]
+
+  - name: int_attribution_rules
+    data_tests:
+      - sums_to_one:
+          arguments:
+            group_by: [conversion_id, model]
+            column: credit
+
+unit_tests:
+  - name: rule_models_match_hand_calculation
+    description: >
+      Conversion A: 4 touches, 20, 10, 3 and 0 days before (Paid Social, Email, Direct, Direct).
+      Conversion B: one Direct touch. Conversion C: two Direct touches, so last non-direct falls back
+      to the last touch. Time decay half-life 7 days: weights 2^(-d/7), normalised.
+    model: int_attribution_rules
+    given:
+      - input: ref('int_touchpoints')
+        rows:
+          - {conversion_id: A, touch_index: 1, n_touches: 4, channel: Paid Social, days_before: 20}
+          - {conversion_id: A, touch_index: 2, n_touches: 4, channel: Email, days_before: 10}
+          - {conversion_id: A, touch_index: 3, n_touches: 4, channel: Direct, days_before: 3}
+          - {conversion_id: A, touch_index: 4, n_touches: 4, channel: Direct, days_before: 0}
+          - {conversion_id: B, touch_index: 1, n_touches: 1, channel: Direct, days_before: 0}
+          - {conversion_id: C, touch_index: 1, n_touches: 2, channel: Direct, days_before: 5}
+          - {conversion_id: C, touch_index: 2, n_touches: 2, channel: Direct, days_before: 0}
+    expect:
+      rows:
+        - {conversion_id: A, touch_index: 1, model: first_touch, credit: 1.0}
+        - {conversion_id: A, touch_index: 4, model: last_touch, credit: 1.0}
+        - {conversion_id: A, touch_index: 2, model: last_non_direct, credit: 1.0}
+        - {conversion_id: A, touch_index: 1, model: linear, credit: 0.25}
+        - {conversion_id: A, touch_index: 2, model: linear, credit: 0.25}
+        - {conversion_id: A, touch_index: 3, model: linear, credit: 0.25}
+        - {conversion_id: A, touch_index: 4, model: linear, credit: 0.25}
+        - {conversion_id: A, touch_index: 1, model: time_decay, credit: 0.06127004}
+        - {conversion_id: A, touch_index: 2, model: time_decay, credit: 0.16492672}
+        - {conversion_id: A, touch_index: 3, model: time_decay, credit: 0.32985344}
+        - {conversion_id: A, touch_index: 4, model: time_decay, credit: 0.44394980}
+        - {conversion_id: A, touch_index: 1, model: position_based, credit: 0.4}
+        - {conversion_id: A, touch_index: 2, model: position_based, credit: 0.1}
+        - {conversion_id: A, touch_index: 3, model: position_based, credit: 0.1}
+        - {conversion_id: A, touch_index: 4, model: position_based, credit: 0.4}
+        - {conversion_id: B, touch_index: 1, model: first_touch, credit: 1.0}
+        - {conversion_id: B, touch_index: 1, model: last_touch, credit: 1.0}
+        - {conversion_id: B, touch_index: 1, model: last_non_direct, credit: 1.0}
+        - {conversion_id: B, touch_index: 1, model: linear, credit: 1.0}
+        - {conversion_id: B, touch_index: 1, model: time_decay, credit: 1.0}
+        - {conversion_id: B, touch_index: 1, model: position_based, credit: 1.0}
+        - {conversion_id: C, touch_index: 1, model: first_touch, credit: 1.0}
+        - {conversion_id: C, touch_index: 2, model: last_touch, credit: 1.0}
+        - {conversion_id: C, touch_index: 2, model: last_non_direct, credit: 1.0}
+        - {conversion_id: C, touch_index: 1, model: linear, credit: 0.5}
+        - {conversion_id: C, touch_index: 2, model: linear, credit: 0.5}
+        - {conversion_id: C, touch_index: 1, model: time_decay, credit: 0.37869167}
+        - {conversion_id: C, touch_index: 2, model: time_decay, credit: 0.62130833}
+        - {conversion_id: C, touch_index: 1, model: position_based, credit: 0.5}
+        - {conversion_id: C, touch_index: 2, model: position_based, credit: 0.5}
+
+  - name: sessions_get_ga4_style_channels
+    description: Click id, utm and referrer rules. Internal page views do not change the session source.
+    model: int_sessions
+    given:
+      - input: ref('stg_ga4__events')
+        rows:
+          - {event_id: e1, event_ts: "2026-11-01 10:00:00", user_pseudo_id: d1, ga_session_id: 1, page_location: "https://shop.example.com/?gclid=abc&utm_id=111", page_referrer: "https://www.google.com/", utm_id: "111", gclid: abc}
+          - {event_id: e2, event_ts: "2026-11-01 10:01:00", user_pseudo_id: d1, ga_session_id: 1, page_location: "https://shop.example.com/p/1", page_referrer: "https://shop.example.com/"}
+          - {event_id: e3, event_ts: "2026-11-02 10:00:00", user_pseudo_id: d1, ga_session_id: 2, page_location: "https://shop.example.com/?utm_source=facebook&utm_medium=paid_social&utm_id=222", utm_source: facebook, utm_medium: paid_social, utm_id: "222"}
+          - {event_id: e4, event_ts: "2026-11-03 10:00:00", user_pseudo_id: d1, ga_session_id: 3, page_location: "https://shop.example.com/", page_referrer: "https://www.bing.com/"}
+          - {event_id: e5, event_ts: "2026-11-04 10:00:00", user_pseudo_id: d1, ga_session_id: 4, page_location: "https://shop.example.com/", page_referrer: "https://l.instagram.com/"}
+          - {event_id: e6, event_ts: "2026-11-05 10:00:00", user_pseudo_id: d1, ga_session_id: 5, page_location: "https://shop.example.com/?utm_source=newsletter&utm_medium=email", utm_source: newsletter, utm_medium: email}
+          - {event_id: e7, event_ts: "2026-11-06 10:00:00", user_pseudo_id: d1, ga_session_id: 6, page_location: "https://shop.example.com/", page_referrer: "https://blog.partner.org/x"}
+          - {event_id: e8, event_ts: "2026-11-07 10:00:00", user_pseudo_id: d1, ga_session_id: 7, page_location: "https://shop.example.com/"}
+          - {event_id: e9, event_ts: "2026-11-08 10:00:00", user_pseudo_id: d1, ga_session_id: 8, page_location: "https://shop.example.com/", page_referrer: "https://www.microsoft.com/"}
+      - input: ref('int_identity')
+        rows:
+          - {user_pseudo_id: d1, user_key: "d:d1"}
+      - input: ref('channel_sources')
+        format: csv
+        fixture: channel_sources_fixture
+    expect:
+      rows:
+        - {session_key: d1-1, channel: Paid Search, campaign_id: "111"}
+        - {session_key: d1-2, channel: Paid Social, campaign_id: "222"}
+        - {session_key: d1-3, channel: Organic Search, campaign_id: null}
+        - {session_key: d1-4, channel: Organic Social, campaign_id: null}
+        - {session_key: d1-5, channel: Email, campaign_id: null}
+        - {session_key: d1-6, channel: Referral, campaign_id: null}
+        - {session_key: d1-7, channel: Direct, campaign_id: null}
+        - {session_key: d1-8, channel: Referral, campaign_id: null}

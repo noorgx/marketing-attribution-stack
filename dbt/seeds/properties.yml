@@ -1,0 +1,9 @@
+version: 2
+seeds:
+  - name: channel_sources
+    description: Substring of a source or referrer host, the source name it maps to, and its category.
+  - name: fx_rates
+    description: Static rates to the reporting currency (var reporting_currency). Replace with a daily rates table in production.
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]

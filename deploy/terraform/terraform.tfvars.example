@@ -1,0 +1,8 @@
+project            = "my-gcp-project"
+region             = "europe-west3"
+image              = "europe-west3-docker.pkg.dev/my-gcp-project/attrib/attrib:0.1.0"
+allowed_origins    = ["https://shop.example.com"]
+ads_accounts       = "google_ads:123-456-7890,meta_ads:act_123456789"
+ga4_measurement_id = "G-XXXXXXX"
+meta_pixel_id      = "1234567890"
+alert_email        = "alerts@example.com"

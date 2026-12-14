@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: ga4
+    description: GA4 BigQuery export (events_*) or first-party collector events with the same shape.
+    schema: "{{ var('ga4_dataset') }}"
+    tables:
+      - name: events
+        identifier: "{{ var('ga4_events_table') }}"
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('ATTRIB_LAKE_DIR', '../data/lake') }}/events/*/*.parquet', union_by_name = true, hive_partitioning = false)"
+
+  - name: attrib_raw
+    description: Tables written by the attrib jobs (spend ingestion, Markov).
+    schema: "{{ env_var('ATTRIB_BQ_RAW_DATASET', 'attrib_raw') }}"
+    tables:
+      - name: ad_spend
+        description: One row per platform, account, campaign and day. Reloaded per window.
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('ATTRIB_LAKE_DIR', '../data/lake') }}/spend/*/*/*.parquet', union_by_name = true, hive_partitioning = false)"
+      - name: attribution_markov
+        description: Channel removal effects from the last Markov run.
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('ATTRIB_LAKE_DIR', '../data/lake') }}/markov/*.parquet')"

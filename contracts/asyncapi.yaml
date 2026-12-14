@@ -1,0 +1,67 @@
+asyncapi: 3.0.0
+info:
+  title: attrib event stream
+  version: 1.0.0
+  description: >
+    Enriched events from the collector. One topic, one subscription per destination, each with its own
+    retry policy and dead-letter topic. Delivery is at least once; consumers dedupe on event_id.
+defaultContentType: application/json
+
+servers:
+  gcp:
+    host: pubsub.googleapis.com
+    protocol: googlepubsub
+    description: Google Cloud Pub/Sub. Local mode uses the SQLite queue with the same semantics.
+
+channels:
+  events:
+    address: events
+    messages:
+      enrichedEvent:
+        $ref: '#/components/messages/EnrichedEvent'
+  eventsDlq:
+    address: events-dlq
+    description: Messages that failed max delivery attempts (5) or hit a permanent error.
+    messages:
+      deadLetter:
+        $ref: '#/components/messages/DeadLetter'
+
+operations:
+  publishEvent:
+    action: send
+    channel: { $ref: '#/channels/events' }
+    summary: Collector publishes one message per accepted event.
+  toWarehouse:
+    action: receive
+    channel: { $ref: '#/channels/events' }
+    summary: Subscription "warehouse". Streams the GA4-shaped row into BigQuery (insertId = event_id).
+  toGa4:
+    action: receive
+    channel: { $ref: '#/channels/events' }
+    summary: Subscription "ga4". Measurement Protocol, only with analytics consent. Delivery log stops repeats.
+  toMeta:
+    action: receive
+    channel: { $ref: '#/channels/events' }
+    summary: Subscription "meta". Conversions API, only with ad consent. Meta dedupes on event_name + event_id.
+
+components:
+  messages:
+    EnrichedEvent:
+      name: EnrichedEvent
+      headers:
+        type: object
+        properties:
+          event_id: { type: string }
+          name: { type: string }
+          v: { type: string, const: "1" }
+      payload:
+        $ref: './enriched-event.schema.json'
+    DeadLetter:
+      name: DeadLetter
+      headers:
+        type: object
+        properties:
+          destination: { type: string, enum: [warehouse, ga4, meta] }
+          error: { type: string }
+      payload:
+        $ref: './enriched-event.schema.json'

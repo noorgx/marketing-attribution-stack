@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+/data/
+.env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+*.tfstate*
+.terraform/
+.terraform.lock.hcl
+dbt/target/
+dbt/logs/
+logs/
+*.hyper
