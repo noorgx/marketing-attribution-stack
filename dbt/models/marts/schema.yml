@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: fct_attribution
+    description: Credit per conversion, touchpoint and model. Seven models, each sums to 1 per conversion.
+    data_tests:
+      - sums_to_one:
+          arguments:
+            group_by: [conversion_id, model]
+            column: credit
+      - unique_combination:
+          arguments:
+            columns: [conversion_id, touch_index, model]
+    columns:
+      - name: model
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [first_touch, last_touch, last_non_direct, linear, time_decay, position_based, markov]
+
+  - name: fct_channel_daily
+    description: Day x model x channel x campaign. Spend, clicks, attributed conversions, revenue and new customers.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [day, model, channel, campaign_id]
+
+  - name: fct_cac_monthly
+    description: Month x model x channel. CAC = spend / attributed new customers.
+
+  - name: dim_campaign
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+
+  - name: rpt_model_comparison
+    description: Channel share of conversions under each model.
+
+  - name: rpt_markov_effects
+    description: Removal effect and share per channel from the last Markov run.
+
+  - name: meta_data_version
+    description: One row with the dbt invocation id of the last build.
