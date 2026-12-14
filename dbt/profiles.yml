@@ -1,0 +1,17 @@
+attrib:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('ATTRIB_DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4
+    bigquery:
+      type: bigquery
+      method: oauth  # application default credentials; the pipeline job's service account on Cloud Run
+      project: "{{ env_var('ATTRIB_GCP_PROJECT', 'set-me') }}"
+      dataset: attrib
+      location: "{{ env_var('ATTRIB_BQ_LOCATION', 'EU') }}"
+      threads: 8
+      job_execution_timeout_seconds: 900
+      maximum_bytes_billed: 50000000000
+      priority: interactive
