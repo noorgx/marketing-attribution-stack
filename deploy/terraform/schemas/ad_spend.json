@@ -1,0 +1,62 @@
+[
+  {
+    "name": "platform",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "account_id",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "campaign_id",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "campaign_name",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "date",
+    "mode": "NULLABLE",
+    "type": "DATE"
+  },
+  {
+    "name": "currency",
+    "mode": "NULLABLE",
+    "type": "STRING"
+  },
+  {
+    "name": "cost",
+    "mode": "NULLABLE",
+    "type": "NUMERIC"
+  },
+  {
+    "name": "impressions",
+    "mode": "NULLABLE",
+    "type": "INTEGER"
+  },
+  {
+    "name": "clicks",
+    "mode": "NULLABLE",
+    "type": "INTEGER"
+  },
+  {
+    "name": "platform_conversions",
+    "mode": "NULLABLE",
+    "type": "FLOAT"
+  },
+  {
+    "name": "platform_conversion_value",
+    "mode": "NULLABLE",
+    "type": "FLOAT"
+  },
+  {
+    "name": "loaded_at",
+    "mode": "NULLABLE",
+    "type": "TIMESTAMP"
+  }
+]

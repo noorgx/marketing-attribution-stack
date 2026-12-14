@@ -1,0 +1,82 @@
+[project]
+name = "attrib"
+version = "0.1.0"
+description = "Server-side tracking, ad spend ingestion and multi-touch attribution on BigQuery or DuckDB"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "cachetools>=8.0.5",
+    "dbt-core>=1.12.8",
+    "dbt-duckdb>=1.11.1",
+    "duckdb>=2.0.1",
+    "fastapi>=0.168.0",
+    "google-auth>=2.63.5",
+    "google-cloud-bigquery>=3.47.2",
+    "google-cloud-firestore>=2.34.3",
+    "google-cloud-pubsub>=2.44.1",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "numpy>=2.5.5",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.1",
+    "opentelemetry-instrumentation-fastapi>=0.67b1",
+    "opentelemetry-sdk>=1.46.1",
+    "prometheus-client>=0.26.0",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "structlog>=26.1.0",
+    "tenacity>=9.2.1",
+    "typer>=0.29.3",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.15,<0.13.0"]
+build-backend = "uv_build"
+
+[project.scripts]
+attrib = "attrib.cli:app"
+
+[project.optional-dependencies]
+tableau = [
+    "tableauhyperapi>=0.0.27579",
+]
+bigquery = [
+    "dbt-bigquery>=1.11.1",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"bench/**" = ["S"]
+"scripts/generate_diagrams.py" = ["E731", "E741"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: local servers, emulators or dbt runs", "slow: larger synthetic data"]
+addopts = "-q"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173.2",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.7",
+    "types-cachetools>=7.0.0.20260713",
+]

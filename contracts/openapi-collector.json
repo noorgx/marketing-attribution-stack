@@ -1,0 +1,445 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "attrib collector",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/events": {
+      "post": {
+        "summary": "Collect",
+        "operationId": "collect_v1_events_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Body is not JSON"
+          },
+          "401": {
+            "description": "Unknown stream key"
+          },
+          "413": {
+            "description": "Body or batch too large"
+          },
+          "422": {
+            "description": "No valid event in the batch"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Queue unavailable, retry"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "k",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stream key, for sendBeacon"
+          },
+          {
+            "name": "x-stream-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CollectResponse": {
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedOut"
+            },
+            "type": "array",
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accepted",
+          "duplicates",
+          "rejected"
+        ],
+        "title": "CollectResponse"
+      },
+      "RejectedOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "reason"
+        ],
+        "title": "RejectedOut"
+      },
+      "CollectEvent": {
+        "additionalProperties": false,
+        "description": "One event as sent by the browser tag or by server-side GTM.",
+        "properties": {
+          "event_id": {
+            "pattern": "^[A-Za-z0-9_-]{8,64}$",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "client_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Session Id"
+          },
+          "timestamp_ms": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Timestamp Ms"
+          },
+          "page_location": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page Location"
+          },
+          "page_referrer": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page Referrer"
+          },
+          "page_title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page Title"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "consent": {
+            "$ref": "#/components/schemas/Consent"
+          },
+          "user_data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserData"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "ecommerce": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ecommerce"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "fbc": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fbc"
+          },
+          "fbp": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fbp"
+          },
+          "client_ip": {
+            "anyOf": [
+              {
+                "maxLength": 45,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Client Ip"
+          },
+          "client_user_agent": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Client User Agent"
+          }
+        },
+        "required": [
+          "event_id",
+          "name",
+          "client_id"
+        ],
+        "title": "CollectEvent",
+        "type": "object"
+      },
+      "Consent": {
+        "additionalProperties": false,
+        "description": "Google Consent Mode v2 signals. Missing means denied.",
+        "properties": {
+          "analytics_storage": {
+            "$ref": "#/components/schemas/ConsentState",
+            "default": "denied"
+          },
+          "ad_storage": {
+            "$ref": "#/components/schemas/ConsentState",
+            "default": "denied"
+          },
+          "ad_user_data": {
+            "$ref": "#/components/schemas/ConsentState",
+            "default": "denied"
+          },
+          "ad_personalization": {
+            "$ref": "#/components/schemas/ConsentState",
+            "default": "denied"
+          }
+        },
+        "title": "Consent",
+        "type": "object"
+      },
+      "ConsentState": {
+        "enum": [
+          "granted",
+          "denied"
+        ],
+        "title": "ConsentState",
+        "type": "string"
+      },
+      "Ecommerce": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "maximum": 10000000,
+            "minimum": 0,
+            "title": "Value",
+            "type": "number"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "transaction_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transaction Id"
+          }
+        },
+        "required": [
+          "value",
+          "currency"
+        ],
+        "title": "Ecommerce",
+        "type": "object"
+      },
+      "UserData": {
+        "additionalProperties": false,
+        "description": "Raw identifiers. Hashed on arrival and never stored or queued in clear text.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Phone"
+          }
+        },
+        "title": "UserData",
+        "type": "object"
+      },
+      "CollectRequest": {
+        "description": "Request body. Content-Type application/json, or text/plain for navigator.sendBeacon.",
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CollectEvent"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "CollectRequest",
+        "type": "object"
+      }
+    }
+  }
+}

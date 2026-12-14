@@ -1,0 +1,39 @@
+# Local stack: docker compose up --build. Synthetic data: docker compose run --rm pipeline attrib synth
+x-app: &app
+  build: .
+  image: attrib:local
+  env_file: [.env.example]
+  volumes: [data:/data]
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  collector:
+    <<: *app
+    command: ["attrib", "serve", "collector", "--port", "8080"]
+    ports: ["8080:8080"]
+
+  worker:
+    <<: *app
+    command: ["attrib", "worker"]
+    healthcheck: { disable: true }
+    depends_on: [collector]
+
+  reports:
+    <<: *app
+    command: ["attrib", "serve", "reports", "--port", "8080"]
+    ports: ["8082:8080"]
+
+  pipeline:
+    <<: *app
+    profiles: [jobs]
+    command: ["attrib", "pipeline"]
+    healthcheck: { disable: true }
+
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+volumes:
+  data:

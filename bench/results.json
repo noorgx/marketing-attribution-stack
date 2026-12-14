@@ -1,0 +1,57 @@
+{
+  "machine": {
+    "cpu_count": 20,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.1"
+  },
+  "runs": [
+    {
+      "users": 20000,
+      "events": 163472,
+      "sessions": 35757,
+      "conversions": 1368,
+      "attribution_rows": 18744,
+      "ok": true,
+      "synth_seconds": 3.1,
+      "pipeline_seconds": 12.2,
+      "steps": {
+        "dbt_base": 7.48,
+        "markov": 0.04,
+        "dbt_marts": 4.65
+      },
+      "markov_journeys": 20602
+    },
+    {
+      "users": 100000,
+      "events": 820057,
+      "sessions": 179212,
+      "conversions": 6736,
+      "attribution_rows": 91116,
+      "ok": true,
+      "synth_seconds": 7.3,
+      "pipeline_seconds": 16.0,
+      "steps": {
+        "dbt_base": 9.65,
+        "markov": 0.06,
+        "dbt_marts": 6.3
+      },
+      "markov_journeys": 103006
+    },
+    {
+      "users": 500000,
+      "events": 4109810,
+      "sessions": 898383,
+      "conversions": 34102,
+      "attribution_rows": 462086,
+      "ok": true,
+      "synth_seconds": 39.1,
+      "pipeline_seconds": 27.8,
+      "steps": {
+        "dbt_base": 19.35,
+        "markov": 0.18,
+        "dbt_marts": 8.29
+      },
+      "markov_journeys": 515317
+    }
+  ]
+}

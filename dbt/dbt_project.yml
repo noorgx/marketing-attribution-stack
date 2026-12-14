@@ -1,0 +1,38 @@
+name: attrib
+version: "1.0.0"
+config-version: 2
+profile: attrib
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  lookback_days: 30          # touchpoints older than this before a conversion get no credit
+  half_life_days: 7          # time decay: credit halves every 7 days before the conversion
+  reporting_currency: EUR
+  ga4_dataset: raw           # BigQuery: the analytics_<property id> dataset of the GA4 export
+  ga4_events_table: events   # BigQuery GA4 export: events_*
+  incremental_days: 3        # GA4 rewrites daily tables for up to 72 hours
+
+models:
+  attrib:
+    staging:
+      +schema: staging
+      +materialized: table
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  attrib:
+    +schema: staging

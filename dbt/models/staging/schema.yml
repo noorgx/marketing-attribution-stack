@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_ga4__events
+    description: GA4-export events flattened, one row per event_id.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_ts
+        data_tests: [not_null]
+      - name: user_pseudo_id
+        data_tests: [not_null]
+
+  - name: stg_ads__spend
+    description: Daily campaign spend from Google Ads and Meta, converted to the reporting currency.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [platform, account_id, campaign_id, spend_date]
+    columns:
+      - name: cost_reporting
+        description: Null means the currency has no row in fx_rates.
+        data_tests: [not_null]
+      - name: platform
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [google_ads, meta_ads]

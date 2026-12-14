@@ -1,0 +1,469 @@
+{
+  "$defs": {
+    "Consent": {
+      "additionalProperties": false,
+      "description": "Google Consent Mode v2 signals. Missing means denied.",
+      "properties": {
+        "analytics_storage": {
+          "$ref": "#/$defs/ConsentState",
+          "default": "denied"
+        },
+        "ad_storage": {
+          "$ref": "#/$defs/ConsentState",
+          "default": "denied"
+        },
+        "ad_user_data": {
+          "$ref": "#/$defs/ConsentState",
+          "default": "denied"
+        },
+        "ad_personalization": {
+          "$ref": "#/$defs/ConsentState",
+          "default": "denied"
+        }
+      },
+      "title": "Consent",
+      "type": "object"
+    },
+    "ConsentState": {
+      "enum": [
+        "granted",
+        "denied"
+      ],
+      "title": "ConsentState",
+      "type": "string"
+    },
+    "Ecommerce": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "transaction_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transaction Id"
+        }
+      },
+      "required": [
+        "value",
+        "currency"
+      ],
+      "title": "Ecommerce",
+      "type": "object"
+    },
+    "HashedUserData": {
+      "additionalProperties": false,
+      "properties": {
+        "em": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Em"
+        },
+        "ph": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ph"
+        },
+        "external_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Id"
+        }
+      },
+      "title": "HashedUserData",
+      "type": "object"
+    },
+    "TrafficSource": {
+      "additionalProperties": false,
+      "description": "utm_* and click ids parsed from page_location on the server.",
+      "properties": {
+        "campaign_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campaign Id"
+        },
+        "campaign": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campaign"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "medium": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Medium"
+        },
+        "term": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Term"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "gclid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gclid"
+        },
+        "dclid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dclid"
+        },
+        "fbclid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fbclid"
+        }
+      },
+      "title": "TrafficSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Queue message, schema v1. Contract: asyncapi.yaml.",
+  "properties": {
+    "v": {
+      "const": 1,
+      "default": 1,
+      "title": "V",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "stream_id": {
+      "title": "Stream Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "client_id": {
+      "title": "Client Id",
+      "type": "string"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Session Id"
+    },
+    "event_ts_us": {
+      "title": "Event Ts Us",
+      "type": "integer"
+    },
+    "received_ts_us": {
+      "title": "Received Ts Us",
+      "type": "integer"
+    },
+    "page_location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Page Location"
+    },
+    "page_referrer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Page Referrer"
+    },
+    "page_title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Page Title"
+    },
+    "params": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "title": "Params",
+      "type": "object"
+    },
+    "consent": {
+      "$ref": "#/$defs/Consent"
+    },
+    "traffic": {
+      "$ref": "#/$defs/TrafficSource"
+    },
+    "ecommerce": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ecommerce"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "user_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HashedUserData"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fbc": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fbc"
+    },
+    "fbp": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fbp"
+    },
+    "ip_truncated": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ip Truncated"
+    },
+    "device_category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Device Category"
+    },
+    "browser": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Browser"
+    },
+    "ip": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ip"
+    },
+    "user_agent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Agent"
+    }
+  },
+  "required": [
+    "event_id",
+    "stream_id",
+    "name",
+    "client_id",
+    "user_id",
+    "session_id",
+    "event_ts_us",
+    "received_ts_us",
+    "page_location",
+    "page_referrer",
+    "page_title",
+    "params",
+    "consent",
+    "traffic",
+    "ecommerce",
+    "user_data",
+    "fbc",
+    "fbp",
+    "ip_truncated",
+    "device_category",
+    "browser",
+    "ip",
+    "user_agent"
+  ],
+  "title": "EnrichedEvent",
+  "type": "object"
+}
