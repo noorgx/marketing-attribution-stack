@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with: { enable-cache: true }
       - run: uv sync --frozen --all-extras
       - run: uv run ruff format --check src tests scripts bench
@@ -42,7 +42,7 @@ jobs:
     needs: check
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with: { enable-cache: true }
       - run: uv sync --frozen
       - name: Full pipeline on 50,000 synthetic users (all dbt tests, unit tests, Markov)
@@ -73,7 +73,7 @@ jobs:
     needs: check
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Dependency audit
         run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --extra bigquery --no-hashes --no-emit-project --format requirements-txt)
       - name: Build image
