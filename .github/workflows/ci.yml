@@ -1,0 +1,94 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --frozen --all-extras
+      - run: uv run ruff format --check src tests scripts bench
+      - run: uv run ruff check src tests scripts bench
+      - run: uv run mypy src
+      - name: Contracts are up to date (OpenAPI, message schema, BigQuery schemas)
+        run: uv run python scripts/export_contracts.py && git diff --exit-code contracts deploy/terraform/schemas
+      - name: Start Pub/Sub and Firestore emulators
+        run: |
+          img=gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+          docker run -d -p 8085:8085 $img gcloud beta emulators pubsub start --host-port=0.0.0.0:8085
+          docker run -d -p 8086:8086 $img gcloud beta emulators firestore start --host-port=0.0.0.0:8086
+          curl -s --retry 40 --retry-delay 3 --retry-all-errors localhost:8085 > /dev/null
+          curl -s --retry 40 --retry-delay 3 --retry-all-errors localhost:8086 > /dev/null
+      - name: Tests (unit, API, adapters, emulators, dbt on DuckDB, end to end)
+        env:
+          PUBSUB_EMULATOR_HOST: localhost:8085
+          FIRESTORE_EMULATOR_HOST: localhost:8086
+        run: uv run pytest -rs --cov=attrib --cov-report=term-missing:skip-covered
+
+  dbt:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --frozen
+      - name: Full pipeline on 50,000 synthetic users (all dbt tests, unit tests, Markov)
+        env: { ATTRIB_DATA_DIR: data }
+        run: |
+          uv run attrib synth --users 50000
+          uv run attrib pipeline --skip-spend
+      - name: Project parses for the BigQuery target
+        working-directory: dbt
+        env: { ATTRIB_GCP_PROJECT: ci-project }
+        run: |
+          uv sync --frozen --extra bigquery
+          uv run dbt parse --target bigquery --profiles-dir .
+
+  terraform:
+    runs-on: ubuntu-latest
+    needs: check
+    defaults: { run: { working-directory: deploy/terraform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  security:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Dependency audit
+        run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --extra bigquery --no-hashes --no-emit-project --format requirements-txt)
+      - name: Build image
+        run: docker build -t attrib:ci .
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: attrib:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
