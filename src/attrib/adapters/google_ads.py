@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import Any
 
 import httpx
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential, wait_random
 
 from attrib.adapters.http_errors import call, raise_for
 from attrib.app.errors import RetryableError
@@ -113,7 +113,7 @@ class GoogleAdsSpend:
         @retry(
             retry=retry_if_exception_type(RetryableError),
             stop=stop_after_attempt(self._attempts),
-            wait=wait_exponential_jitter(multiplier=self._backoff, max=60, jitter=self._backoff),
+            wait=wait_exponential(multiplier=self._backoff, max=60) + wait_random(0, self._backoff),
             reraise=True,
         )
         def run() -> list[dict[str, Any]]:

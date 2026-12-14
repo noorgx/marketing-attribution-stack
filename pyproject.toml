@@ -25,7 +25,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "structlog>=26.1.0",
-    "tenacity>=9.2.1",
+    "tenacity>=9.0",
     "typer>=0.29.3",
     "uvicorn>=0.56.0",
 ]
@@ -42,7 +42,7 @@ tableau = [
     "tableauhyperapi>=0.0.27579",
 ]
 bigquery = [
-    "dbt-bigquery>=1.11.1",
+    "dbt-bigquery>=1.12.5",
 ]
 
 [tool.ruff]
