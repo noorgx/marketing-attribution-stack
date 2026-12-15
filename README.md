@@ -40,6 +40,16 @@ Details: [bench/results.json](bench/results.json), [loadtest/results.md](loadtes
 
 Model choice moves credit (20,000 users, 90 days): Paid Social gets 28% of conversions on first touch and 13% on last touch.
 
+## Screenshots
+Local run on the synthetic warehouse (20,000 users, 90 days).
+
+| | |
+|---|---|
+| ![Model comparison](docs/screenshots/04-model-comparison.png) **Credit by model:** Paid Social 28.1% on first touch vs 13.1% on last touch; Markov gives Paid Search 31.4% | ![Report API](docs/screenshots/03-report-api.png) **Reports API:** channels report on the Markov model, key in a header, ETag + cache headers |
+| ![dbt DAG](docs/screenshots/01-dbt-dag.png) **dbt lineage:** GA4 events and ad spend to sessions, identity, touchpoints, 7 models, Markov, conservation tests | ![dbt model](docs/screenshots/02-dbt-model.png) **fct_attribution** in dbt docs |
+
+Looker Studio and Tableau dashboards need the owner's accounts: setup in `dashboards/`.
+
 ## Design
 - Hexagonal modules: `domain/` (pure), `ports.py`, `app/` (use cases), `adapters/`, `http/`.
 - Contracts: OpenAPI per service and an AsyncAPI file for the queue, generated from code (`contracts/`). CI fails if they drift.
