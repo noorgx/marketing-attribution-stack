@@ -1,0 +1,4 @@
+01-dbt-dag.png: "dbt lineage: GA4 events and ad spend to sessions, identity, touchpoints, 7 models, Markov, conservation tests"
+02-dbt-model.png: "fct_attribution in dbt docs"
+03-report-api.png: "Reports API: channels report on the Markov model, key in a header, ETag + cache headers"
+04-model-comparison.png: "Credit by model: Paid Social 28.1% on first touch vs 13.1% on last touch; Markov gives Paid Search 31.4%"
